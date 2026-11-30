@@ -1,0 +1,2 @@
+Version = "2.5.16.325"
+URL = "https://download.contact.enreach.com/EnreachContact-x64.msi"
