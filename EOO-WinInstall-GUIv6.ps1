@@ -8,8 +8,8 @@
 #  Opslaan als: UTF-8 with BOM
 # ════════════════════════════════════════════════════════════════
 
-$script:currentVersion = [System.Version]'7.7'
-$script:versionName    = 'Pizza Gorgonzola'
+$script:currentVersion = [System.Version]'7.8'
+$script:versionName    = 'Kerstpizza Gorgonzola'
 
 # ── Azure Files configuratie ───────────────────────────────────────
 $script:afStorageAccount = 'staceoosupportools'
@@ -37,23 +37,33 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
 [xml]$xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="EOO - Windows Installatie Tool"
+        Title="EOO - Windows Installatie Tool  |  Kersteditie"
         Width="980" Height="720" MinWidth="640" MinHeight="500"
         WindowStartupLocation="CenterScreen" FontFamily="Tahoma"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
     <Window.Resources>
-        <SolidColorBrush x:Key="BrushBg"        Color="#FAF9F6"/>
+        <!-- Kerstpalet: dennengroen, kerstrood en goud -->
+        <SolidColorBrush x:Key="BrushBg"        Color="#FBF6EE"/>
         <SolidColorBrush x:Key="BrushCard"      Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="BrushBorder"    Color="#E4E1DB"/>
-        <SolidColorBrush x:Key="BrushAccent"    Color="#208AD0"/>
-        <SolidColorBrush x:Key="BrushAccentDark" Color="#03173D"/>
+        <SolidColorBrush x:Key="BrushBorder"    Color="#EADCC8"/>
+        <SolidColorBrush x:Key="BrushAccent"    Color="#1E7B3C"/>
+        <SolidColorBrush x:Key="BrushAccentDark" Color="#0E3B22"/>
         <SolidColorBrush x:Key="BrushSubText"   Color="#4B5262"/>
         <SolidColorBrush x:Key="BrushText"      Color="#000000"/>
         <SolidColorBrush x:Key="BrushDanger"    Color="#DC2626"/>
-        <SolidColorBrush x:Key="BrushConsoleDefault" Color="#CBD5E1"/>
-        <SolidColorBrush x:Key="BrushConsoleOk"       Color="#60BEF0"/>
-        <SolidColorBrush x:Key="BrushConsoleError"    Color="#F87171"/>
-        <SolidColorBrush x:Key="BrushConsoleStart"    Color="#FACC15"/>
+        <SolidColorBrush x:Key="BrushGold"      Color="#E8B931"/>
+        <SolidColorBrush x:Key="BrushXmasRed"   Color="#C8102E"/>
+        <SolidColorBrush x:Key="BrushConsoleDefault" Color="#EAF2EC"/>
+        <SolidColorBrush x:Key="BrushConsoleOk"       Color="#7EE08A"/>
+        <SolidColorBrush x:Key="BrushConsoleError"    Color="#FF8A8A"/>
+        <SolidColorBrush x:Key="BrushConsoleStart"    Color="#FFD54A"/>
+        <!-- Zuurstokstrepen (rood/wit, schuin) voor scheidingslijnen -->
+        <LinearGradientBrush x:Key="BrushCandy" StartPoint="0,0" EndPoint="10,10" MappingMode="Absolute" SpreadMethod="Repeat">
+            <GradientStop Color="#C8102E" Offset="0"/>
+            <GradientStop Color="#C8102E" Offset="0.5"/>
+            <GradientStop Color="#FFFFFF" Offset="0.5"/>
+            <GradientStop Color="#FFFFFF" Offset="1"/>
+        </LinearGradientBrush>
 
         <Style x:Key="SectionTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="13"/>
@@ -142,15 +152,15 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="8">
+                        <Border x:Name="Bd" CornerRadius="8" BorderBrush="#E8B931" BorderThickness="1">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="1,0" EndPoint="0,0">
-                                    <GradientStop Color="#208AD0" Offset="0"/>
-                                    <GradientStop Color="#03173D" Offset="1"/>
+                                    <GradientStop Color="#E0263A" Offset="0"/>
+                                    <GradientStop Color="#8E0E1F" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Border.Effect>
-                                <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.18" Color="#03173D"/>
+                                <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.25" Color="#8E0E1F"/>
                             </Border.Effect>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <Path Width="15" Height="15" Stretch="Uniform" Margin="0,0,10,0" Fill="White" Data="{TemplateBinding Tag}"/>
@@ -201,6 +211,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
         </Style>
     </Window.Resources>
 
+    <Grid x:Name="RootGrid">
     <Grid Background="{StaticResource BrushBg}">
         <Grid.RowDefinitions>
             <RowDefinition Height="110"/>
@@ -208,29 +219,40 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
             <RowDefinition Height="30"/>
         </Grid.RowDefinitions>
 
-        <!-- Header -->
-        <Grid x:Name="HeaderGrid" Grid.Row="0">
+        <!-- Header (kersteditie): rood naar dennengroen, met lichtjes, bomen en sterretjes -->
+        <Grid x:Name="HeaderGrid" Grid.Row="0" ClipToBounds="True">
             <Grid.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Color="#208AD0" Offset="0"/>
-                    <GradientStop Color="#03173D" Offset="1"/>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#B3122B" Offset="0"/>
+                    <GradientStop Color="#7A0C1E" Offset="0.45"/>
+                    <GradientStop Color="#0E3B22" Offset="1"/>
                 </LinearGradientBrush>
             </Grid.Background>
-            <!-- Wit logovlak met schuine rand + dunne accentstreep -->
+            <!-- Twinkelende sterretjes op de achtergrond (gevuld vanuit code) -->
+            <Canvas x:Name="HeaderSparkles" IsHitTestVisible="False"/>
+            <!-- Wit logovlak met schuine rand + gouden accentstreep -->
             <Polygon Points="0,0 292,0 256,107 0,107" Fill="White">
                 <Polygon.Effect>
-                    <DropShadowEffect BlurRadius="12" ShadowDepth="0" Opacity="0.25" Color="#03173D"/>
+                    <DropShadowEffect BlurRadius="12" ShadowDepth="0" Opacity="0.3" Color="#3A0610"/>
                 </Polygon.Effect>
             </Polygon>
-            <Polygon Points="298,0 306,0 270,107 262,107" Fill="#60BEF0" Opacity="0.85"/>
+            <Polygon Points="298,0 306,0 270,107 262,107" Fill="#E8B931" Opacity="0.95"/>
             <Image x:Name="ImgLogo" Width="230" Height="98" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,5,0,0" Stretch="Uniform"/>
             <TextBlock x:Name="TxtLogoFallback" Text="EOO" Foreground="White" FontSize="22" FontWeight="Bold"
                        HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,24,0,0" Visibility="Collapsed"/>
             <TextBlock Text="Windows Installatie Tool" Foreground="White" FontSize="14"
-                       HorizontalAlignment="Left" VerticalAlignment="Top" Margin="310,50,0,0"/>
-            <TextBlock x:Name="TxtVersion" Foreground="#CBD5E1" FontSize="11"
-                       HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,88,16,0"/>
-            <Border Height="3" VerticalAlignment="Bottom" Background="{StaticResource BrushAccent}"/>
+                       HorizontalAlignment="Left" VerticalAlignment="Top" Margin="312,42,0,0"/>
+            <TextBlock Text="Fijne feestdagen!" Foreground="#FFD54A" FontSize="21" FontWeight="Bold"
+                       FontFamily="Segoe Script, Tahoma" IsHitTestVisible="False"
+                       HorizontalAlignment="Left" VerticalAlignment="Top" Margin="310,60,0,0"/>
+            <!-- Lichtsnoer + kerstbomen (getekend vanuit code) -->
+            <Canvas x:Name="HeaderLights" IsHitTestVisible="False"/>
+            <Canvas x:Name="TreeCanvas" Width="250" Height="110" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+            <Border x:Name="VersionPill" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,84,258,0" Padding="7,1"
+                    CornerRadius="8" Background="#990E3B22" IsHitTestVisible="False">
+                <TextBlock x:Name="TxtVersion" Foreground="#F5F0E1" FontSize="11"/>
+            </Border>
+            <Border Height="4" VerticalAlignment="Bottom" Background="{StaticResource BrushCandy}"/>
         </Grid>
 
         <!-- Content: links infopanel + acties, rechts console -->
@@ -266,11 +288,27 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
                             </Grid>
                         </DockPanel>
                     </Border>
+                    <!-- Hulsttakje op de hoek van het infopaneel -->
+                    <Canvas Width="48" Height="30" HorizontalAlignment="Right" VerticalAlignment="Top"
+                            Margin="0,-10,-6,0" IsHitTestVisible="False">
+                        <Path Data="M0,8 C6,0 16,0 24,8 C16,16 6,16 0,8Z" Fill="#1E7B3C" Stroke="#0E3B22" StrokeThickness="1"
+                              Canvas.Left="2" Canvas.Top="6">
+                            <Path.RenderTransform><RotateTransform Angle="-18" CenterX="24" CenterY="8"/></Path.RenderTransform>
+                        </Path>
+                        <Path Data="M0,8 C6,0 16,0 24,8 C16,16 6,16 0,8Z" Fill="#2E9E50" Stroke="#0E3B22" StrokeThickness="1"
+                              Canvas.Left="22" Canvas.Top="6">
+                            <Path.RenderTransform><RotateTransform Angle="22" CenterX="0" CenterY="8"/></Path.RenderTransform>
+                        </Path>
+                        <Ellipse Width="8" Height="8" Fill="#E0263A" Stroke="#7A0C1E" StrokeThickness="1" Canvas.Left="18" Canvas.Top="11"/>
+                        <Ellipse Width="8" Height="8" Fill="#E0263A" Stroke="#7A0C1E" StrokeThickness="1" Canvas.Left="23" Canvas.Top="16"/>
+                        <Ellipse Width="8" Height="8" Fill="#E0263A" Stroke="#7A0C1E" StrokeThickness="1" Canvas.Left="15" Canvas.Top="17"/>
+                        <Ellipse Width="3" Height="3" Fill="White" Canvas.Left="20" Canvas.Top="12.5"/>
+                    </Canvas>
                     </Grid>
 
                     <!-- Systeem -->
-                    <TextBlock Text="Systeem" Style="{StaticResource SectionTitle}"/>
-                    <Border Height="1" Background="{StaticResource BrushBorder}" Margin="0,0,0,10"/>
+                    <TextBlock Text="&#10052;  Systeem  &#10052;" Style="{StaticResource SectionTitle}"/>
+                    <Border Height="4" Background="{StaticResource BrushCandy}" CornerRadius="2" Margin="0,0,0,10"/>
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -294,14 +332,14 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
                     <Button x:Name="BtnBackupKey" Content="Productsleutel back-uppen naar Azure" Style="{StaticResource OutlineButton}" Margin="0,0,0,8"/>
 
                     <!-- Drivers -->
-                    <TextBlock Text="Drivers" Style="{StaticResource SectionTitle}"/>
-                    <Border Height="1" Background="{StaticResource BrushBorder}" Margin="0,0,0,10"/>
+                    <TextBlock Text="&#10052;  Drivers  &#10052;" Style="{StaticResource SectionTitle}"/>
+                    <Border Height="4" Background="{StaticResource BrushCandy}" CornerRadius="2" Margin="0,0,0,10"/>
                     <Button x:Name="BtnLSU" Content="Lenovo System Update installeren" Style="{StaticResource OutlineButton}" Margin="0,0,0,8"/>
                     <Button x:Name="BtnHPIA" Content="HP Image Assistant installeren en draaien" Style="{StaticResource OutlineButton}" Margin="0,0,0,8"/>
 
                     <!-- Autopilot -->
-                    <TextBlock Text="Autopilot" Style="{StaticResource SectionTitle}"/>
-                    <Border Height="1" Background="{StaticResource BrushBorder}" Margin="0,0,0,10"/>
+                    <TextBlock Text="&#10052;  Autopilot  &#10052;" Style="{StaticResource SectionTitle}"/>
+                    <Border Height="4" Background="{StaticResource BrushCandy}" CornerRadius="2" Margin="0,0,0,10"/>
                     <TextBlock Text="Group tag" FontWeight="SemiBold" Foreground="{StaticResource BrushAccent}" Margin="0,0,0,2" FontSize="12"/>
                     <TextBlock Text="Nieuwe omgevingen (na juni 2026):" Foreground="{StaticResource BrushSubText}" FontSize="11" Margin="0,0,0,6"/>
                     <Grid Margin="0,0,0,10">
@@ -332,25 +370,28 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
                     <Button x:Name="BtnHWID" Content="HWID exporteren en uploaden naar Azure" Style="{StaticResource PrimaryButton}" Margin="0,0,0,8"/>
 
                     <!-- Azure opslag -->
-                    <TextBlock Text="Azure opslag" Style="{StaticResource SectionTitle}"/>
-                    <Border Height="1" Background="{StaticResource BrushBorder}" Margin="0,0,0,10"/>
+                    <TextBlock Text="&#10052;  Azure opslag  &#10052;" Style="{StaticResource SectionTitle}"/>
+                    <Border Height="4" Background="{StaticResource BrushCandy}" CornerRadius="2" Margin="0,0,0,10"/>
                     <Button x:Name="BtnAzureMount" Content="Azure opslag openen" Style="{StaticResource OutlineButton}" Margin="0,0,0,8"/>
 
                     <!-- Rapport -->
-                    <TextBlock Text="Rapport" Style="{StaticResource SectionTitle}"/>
-                    <Border Height="1" Background="{StaticResource BrushBorder}" Margin="0,0,0,10"/>
+                    <TextBlock Text="&#10052;  Rapport  &#10052;" Style="{StaticResource SectionTitle}"/>
+                    <Border Height="4" Background="{StaticResource BrushCandy}" CornerRadius="2" Margin="0,0,0,10"/>
                     <Button x:Name="BtnExportPDF" Content="Rapport exporteren als PDF" Style="{StaticResource OutlineButton}" Margin="0,0,0,8"/>
                 </StackPanel>
             </ScrollViewer>
 
-            <GridSplitter Grid.Column="1" Width="3" HorizontalAlignment="Stretch" Background="#808080" ResizeBehavior="PreviousAndNext"/>
+            <GridSplitter Grid.Column="1" Width="3" HorizontalAlignment="Stretch" Background="{StaticResource BrushCandy}" ResizeBehavior="PreviousAndNext"/>
 
-            <Grid Grid.Column="2" Background="{StaticResource BrushAccentDark}">
+            <Grid x:Name="ConsoleGrid" Grid.Column="2" Background="{StaticResource BrushAccentDark}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="Uitvoer" Foreground="White" FontWeight="Bold" Margin="12,10,0,6"/>
+                <Canvas x:Name="ConsoleLights" Height="26" VerticalAlignment="Top" IsHitTestVisible="False"/>
+                <TextBlock Foreground="White" FontWeight="Bold" Margin="12,30,0,6">
+                    <Run Text="&#9733;" Foreground="#FFD54A"/><Run Text=" Uitvoer  "/><Run Text="(kerstpost)" Foreground="#9FD3AE" FontWeight="Normal" FontSize="11"/>
+                </TextBlock>
                 <ListBox x:Name="LstConsole" Grid.Row="1" Background="Transparent" BorderThickness="0"
                          FontFamily="Consolas" FontSize="12" Margin="8,0,8,8" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
             </Grid>
@@ -358,12 +399,23 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
 
         <!-- Footer -->
         <Grid Grid.Row="2" Background="{StaticResource BrushCard}">
-            <Border Height="1" VerticalAlignment="Top" Background="{StaticResource BrushBorder}"/>
-            <TextBlock Text="Easy Office Online  |  eoo.nl" Foreground="{StaticResource BrushSubText}" FontSize="11"
-                       HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0"/>
+            <!-- Sneeuwlaag die over de bovenrand van de footer hangt -->
+            <Path VerticalAlignment="Top" Height="12" Margin="0,-9,0,0" Stretch="Fill" Fill="White" IsHitTestVisible="False"
+                  Data="M0,12 L0,6 Q20,0 40,5 T80,4 T120,6 T160,3 T200,5 T240,4 T280,6 T320,4 L320,12 Z">
+                <Path.Effect>
+                    <DropShadowEffect BlurRadius="5" ShadowDepth="1" Direction="90" Opacity="0.18" Color="#5A7A90"/>
+                </Path.Effect>
+            </Path>
+            <TextBlock Foreground="{StaticResource BrushSubText}" FontSize="11"
+                       HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,2,0,0">
+                <Run Text="Easy Office Online  |  eoo.nl"/><Run x:Name="RunFooterXmas" Text="  |  &#127876; Fijne feestdagen en een gelukkig nieuwjaar!" Foreground="#C8102E" FontWeight="Bold"/>
+            </TextBlock>
             <TextBlock x:Name="TxtDate" Foreground="{StaticResource BrushSubText}" FontSize="11"
-                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,2,10,0"/>
         </Grid>
+    </Grid>
+    <!-- Sneeuwval over het hele venster (klikt er dwars doorheen) -->
+    <Canvas x:Name="SnowCanvas" IsHitTestVisible="False" ClipToBounds="True"/>
     </Grid>
 </Window>
 '@
@@ -409,7 +461,419 @@ $btnAzureMount   = $window.FindName('BtnAzureMount')
 $btnExportPDF    = $window.FindName('BtnExportPDF')
 
 $txtVersion.Text = "v$script:currentVersion - $script:versionName"
-$txtDate.Text     = (Get-Date -Format 'dd-MM-yyyy')
+
+# Aftellen tot Kerst (1e kerstdag); na 26 december tellen we naar volgend jaar
+$script:today      = (Get-Date).Date
+$script:kerstDatum = (Get-Date -Year $script:today.Year -Month 12 -Day 25).Date
+if ($script:today -gt $script:kerstDatum.AddDays(1)) { $script:kerstDatum = $script:kerstDatum.AddYears(1) }
+$script:dagenTotKerst = [int]($script:kerstDatum - $script:today).TotalDays
+$script:kerstTekst = switch ($script:dagenTotKerst) {
+    { $_ -le 0 } { 'Vrolijk kerstfeest!'; break }
+    1            { 'Morgen is het Kerst!'; break }
+    default      { "Nog $($script:dagenTotKerst) nachtjes slapen tot Kerst" }
+}
+$txtDate.Text = "$(Get-Date -Format 'dd-MM-yyyy')  $([char]0x2022)  $($script:kerstTekst) $([char]0x2605)"
+
+# ════════════════════════════════════════════════════════════════
+#  Kerstdecoratie: sneeuw, lichtsnoeren, bomen en sterretjes
+#  Alles draait op WPF-animaties (geen timers per vlok), dus licht.
+# ════════════════════════════════════════════════════════════════
+$rootGrid       = $window.FindName('RootGrid')
+$snowCanvas     = $window.FindName('SnowCanvas')
+$headerSparkles = $window.FindName('HeaderSparkles')
+$headerLights   = $window.FindName('HeaderLights')
+$treeCanvas     = $window.FindName('TreeCanvas')
+$consoleGrid    = $window.FindName('ConsoleGrid')
+$consoleLights  = $window.FindName('ConsoleLights')
+$versionPill    = $window.FindName('VersionPill')
+$runFooterXmas  = $window.FindName('RunFooterXmas')
+$script:xmasRnd = New-Object System.Random
+
+function New-XmasBrush { param([string]$Hex) $b = New-Object System.Windows.Media.SolidColorBrush ([System.Windows.Media.ColorConverter]::ConvertFromString($Hex)); $b.Freeze(); $b }
+function New-XmasDuration { param([double]$Ms) New-Object System.Windows.Duration([TimeSpan]::FromMilliseconds($Ms)) }
+
+# Laat een element eindeloos twinkelen (opacity heen en weer, willekeurige start)
+function Start-Twinkle {
+    param($Element, [double]$Min = 0.25, [double]$Max = 1, [int]$MinMs = 500, [int]$MaxMs = 1600)
+    $anim = New-Object System.Windows.Media.Animation.DoubleAnimation($Max, $Min, (New-XmasDuration $script:xmasRnd.Next($MinMs, $MaxMs)))
+    $anim.AutoReverse    = $true
+    $anim.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever
+    $anim.BeginTime      = [TimeSpan]::FromMilliseconds($script:xmasRnd.Next(0, 1500))
+    $Element.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $anim)
+}
+
+function New-GlowEffect { param([string]$Hex, [double]$Blur = 12)
+    $fx = New-Object System.Windows.Media.Effects.DropShadowEffect
+    $fx.Color = [System.Windows.Media.ColorConverter]::ConvertFromString($Hex)
+    $fx.BlurRadius = $Blur; $fx.ShadowDepth = 0; $fx.Opacity = 0.95
+    $fx
+}
+
+# Geometrie-strings altijd met punt als decimaalteken (NL-cultuur geeft anders komma's)
+$script:inv = [System.Globalization.CultureInfo]::InvariantCulture
+function ConvertTo-Geometry { param([string]$Format, [object[]]$Values)
+    [System.Windows.Media.Geometry]::Parse([string]::Format($script:inv, $Format, $Values))
+}
+
+# 4-puntig glinstersterretje rond (0,0) met straal $R
+function Get-SparkleGeometry { param([double]$R)
+    ConvertTo-Geometry 'M0,-{0} L{1},-{1} {0},0 {1},{1} 0,{0} -{1},{1} -{0},0 -{1},-{1} Z' @($R, ($R * 0.22))
+}
+# 5-puntige ster rond ($Cx,$Cy)
+function Get-StarGeometry { param([double]$Cx, [double]$Cy, [double]$R)
+    $pts = for ($k = 0; $k -lt 10; $k++) {
+        $rad = if ($k % 2 -eq 0) { $R } else { $R * 0.45 }
+        $a   = -[math]::PI / 2 + $k * [math]::PI / 5
+        [string]::Format($script:inv, '{0:0.##},{1:0.##}', ($Cx + $rad * [math]::Cos($a)), ($Cy + $rad * [math]::Sin($a)))
+    }
+    [System.Windows.Media.Geometry]::Parse('M' + ($pts -join ' L') + ' Z')
+}
+
+$script:bulbColors = '#FF3B3B', '#FFD54A', '#4CE06A', '#4FB3FF', '#FF6FD8', '#FF9A3C'
+
+# Zachte gloed rond een lampje: radiale verloopkwast i.p.v. een DropShadowEffect per lampje
+# (scheelt veel rekenwerk op verse installs zonder GPU-driver)
+$script:haloCache = @{}
+function Get-HaloBrush { param([string]$Hex)
+    if (-not $script:haloCache.ContainsKey($Hex)) {
+        $c  = [System.Windows.Media.ColorConverter]::ConvertFromString($Hex)
+        $c0 = [System.Windows.Media.Color]::FromArgb(150, $c.R, $c.G, $c.B)
+        $c1 = [System.Windows.Media.Color]::FromArgb(0, $c.R, $c.G, $c.B)
+        $rb = New-Object System.Windows.Media.RadialGradientBrush($c0, $c1)
+        $rb.Freeze()
+        $script:haloCache[$Hex] = $rb
+    }
+    $script:haloCache[$Hex]
+}
+
+# Gloeiend lampje (halo + kern) als één groepje, zodat het als geheel kan twinkelen
+function New-GlowBulb { param([string]$Hex, [double]$W = 7, [double]$H = 10)
+    $g = New-Object System.Windows.Controls.Canvas
+    $halo = New-Object System.Windows.Shapes.Ellipse
+    $halo.Width = $W * 3; $halo.Height = $H * 2.4; $halo.Fill = Get-HaloBrush $Hex
+    [System.Windows.Controls.Canvas]::SetLeft($halo, -$W); [System.Windows.Controls.Canvas]::SetTop($halo, -$H * 0.7)
+    $core = New-Object System.Windows.Shapes.Ellipse
+    $core.Width = $W; $core.Height = $H; $core.Fill = New-XmasBrush $Hex
+    $shine = New-Object System.Windows.Shapes.Ellipse
+    $shine.Width = $W * 0.35; $shine.Height = $H * 0.3; $shine.Fill = New-XmasBrush '#CCFFFFFF'
+    [System.Windows.Controls.Canvas]::SetLeft($shine, $W * 0.2); [System.Windows.Controls.Canvas]::SetTop($shine, $H * 0.15)
+    [void]$g.Children.Add($halo); [void]$g.Children.Add($core); [void]$g.Children.Add($shine)
+    $g
+}
+
+# Lichtsnoer: hangt in bogen tussen ophangpunten, met gloeiende lampjes erlangs
+function Add-LightString {
+    param($Canvas, [double]$X0, [double]$X1, [double]$Y = 2, [double]$Sag = 14, [double]$Span = 110)
+    $Canvas.Children.Clear()
+    if (($X1 - $X0) -lt 60) { return }
+    $segments = [math]::Max(1, [math]::Round(($X1 - $X0) / $Span))
+    $segW     = ($X1 - $X0) / $segments
+    $wireBrush = New-XmasBrush '#1B3A24'
+    $socket    = New-XmasBrush '#2F4F38'
+    $ci = 0
+    for ($s = 0; $s -lt $segments; $s++) {
+        $p0x = $X0 + $s * $segW; $p1x = $p0x + $segW; $cx = ($p0x + $p1x) / 2; $cy = $Y + 2 * $Sag
+        $wire = New-Object System.Windows.Shapes.Path
+        $wire.Data = ConvertTo-Geometry 'M{0:0.#},{1:0.#} Q{2:0.#},{3:0.#} {4:0.#},{1:0.#}' @($p0x, $Y, $cx, $cy, $p1x)
+        $wire.Stroke = $wireBrush; $wire.StrokeThickness = 1.6
+        [void]$Canvas.Children.Add($wire)
+        foreach ($t in 0.17, 0.39, 0.61, 0.83) {
+            $bx = [math]::Pow(1 - $t, 2) * $p0x + 2 * (1 - $t) * $t * $cx + $t * $t * $p1x
+            $by = [math]::Pow(1 - $t, 2) * $Y   + 2 * (1 - $t) * $t * $cy + $t * $t * $Y
+            $hex = $script:bulbColors[$ci % $script:bulbColors.Count]; $ci++
+
+            $sock = New-Object System.Windows.Shapes.Rectangle
+            $sock.Width = 4; $sock.Height = 4; $sock.Fill = $socket
+            [System.Windows.Controls.Canvas]::SetLeft($sock, $bx - 2); [System.Windows.Controls.Canvas]::SetTop($sock, $by - 1)
+            [void]$Canvas.Children.Add($sock)
+
+            $bulb = New-GlowBulb $hex
+            [System.Windows.Controls.Canvas]::SetLeft($bulb, $bx - 3.5); [System.Windows.Controls.Canvas]::SetTop($bulb, $by + 2)
+            [void]$Canvas.Children.Add($bulb)
+            Start-Twinkle $bulb 0.25 1 450 1400
+        }
+    }
+}
+
+# Eén kerstboom: drie lagen, slingers, ballen, lichtjes, sneeuwtoppen en een stralende piek
+function Add-XmasTree {
+    param($Canvas, [double]$Cx, [double]$BaseY, [double]$H, [switch]$ClickableStar)
+    $top = $BaseY - $H; $F = $H * 0.85
+    $trunkW = [math]::Max(5, $H * 0.13)
+    $trunk = New-Object System.Windows.Shapes.Rectangle
+    $trunk.Width = $trunkW; $trunk.Height = $H * 0.17; $trunk.Fill = New-XmasBrush '#6B3E1E'
+    [System.Windows.Controls.Canvas]::SetLeft($trunk, $Cx - $trunkW / 2); [System.Windows.Controls.Canvas]::SetTop($trunk, $top + $F - 2)
+    [void]$Canvas.Children.Add($trunk)
+
+    $green = New-Object System.Windows.Media.LinearGradientBrush
+    $green.StartPoint = '0,0'; $green.EndPoint = '1,0'
+    $green.GradientStops.Add((New-Object System.Windows.Media.GradientStop ([System.Windows.Media.ColorConverter]::ConvertFromString('#3DBE63')), 0))
+    $green.GradientStops.Add((New-Object System.Windows.Media.GradientStop ([System.Windows.Media.ColorConverter]::ConvertFromString('#1B7A3A')), 0.55))
+    $green.GradientStops.Add((New-Object System.Windows.Media.GradientStop ([System.Windows.Media.ColorConverter]::ConvertFromString('#0C4A22')), 1))
+    $green.Freeze()
+    $snow = New-XmasBrush '#FFFFFF'
+
+    $inv = $script:inv
+    for ($k = 0; $k -lt 3; $k++) {
+        $yt = $top + $k * $F * 0.25
+        $yb = $top + $F * (0.42 + $k * 0.29)
+        $w  = $H * (0.22 + $k * 0.09)
+        $tier = New-Object System.Windows.Shapes.Path
+        # Driehoek met licht golvende onderrand
+        $tier.Data = [System.Windows.Media.Geometry]::Parse([string]::Format($inv,
+            'M{0},{1} L{2},{3} Q{4},{5} {0},{3} Q{6},{5} {7},{3} Z',
+            $Cx, $yt, ($Cx + $w), $yb, ($Cx + $w / 2), ($yb + 4), ($Cx - $w / 2), ($Cx - $w)))
+        $tier.Fill = $green
+        $tier.Stroke = New-XmasBrush '#0A3A1B'; $tier.StrokeThickness = 0.8
+        [void]$Canvas.Children.Add($tier)
+
+        # Sneeuw op de onderrand van de laag
+        $cap = New-Object System.Windows.Shapes.Path
+        $cap.Data = [System.Windows.Media.Geometry]::Parse([string]::Format($inv,
+            'M{0},{1} Q{2},{3} {4},{1} Q{5},{3} {6},{1}',
+            ($Cx - $w * 0.9), ($yb - 1), ($Cx - $w * 0.45), ($yb + 3), $Cx, ($Cx + $w * 0.45), ($Cx + $w * 0.9)))
+        $cap.Stroke = $snow; $cap.StrokeThickness = 2.2; $cap.Opacity = 0.9
+        $cap.StrokeStartLineCap = 'Round'; $cap.StrokeEndLineCap = 'Round'
+        [void]$Canvas.Children.Add($cap)
+
+        # Gouden slinger schuin over de laag
+        $garl = New-Object System.Windows.Shapes.Path
+        $gy = $yt + ($yb - $yt) * 0.62; $gw = $w * 0.62
+        $garl.Data = [System.Windows.Media.Geometry]::Parse([string]::Format($inv,
+            'M{0},{1} Q{2},{3} {4},{5}', ($Cx - $gw), ($gy - 3), $Cx, ($gy + 6), ($Cx + $gw), ($gy + 1)))
+        $garl.Stroke = New-XmasBrush '#F2C94C'; $garl.StrokeThickness = 1.3; $garl.StrokeDashArray = '2 1'
+        [void]$Canvas.Children.Add($garl)
+
+        # Kerstballen en lichtjes binnen de driehoek
+        $n = 2 + $k
+        for ($i = 0; $i -lt $n; $i++) {
+            $fy = $yt + ($yb - $yt) * (0.45 + 0.5 * $script:xmasRnd.NextDouble())
+            $half = $w * ($fy - $yt) / ($yb - $yt) * 0.72
+            $fx = $Cx - $half + 2 * $half * $script:xmasRnd.NextDouble()
+            $isBall = ($i % 2 -eq 0)
+            $hex = $script:bulbColors[$script:xmasRnd.Next(0, $script:bulbColors.Count)]
+            if ($isBall) {
+                $size = [math]::Max(4, $H * 0.075)
+                $orn = New-Object System.Windows.Shapes.Ellipse
+                $orn.Width = $size; $orn.Height = $size
+                $orn.Fill = New-XmasBrush $hex
+                $orn.Stroke = New-XmasBrush '#FFFFFF'; $orn.StrokeThickness = 0.6
+            } else {
+                $size = 3.5
+                $orn = New-GlowBulb $hex 3.5 3.5
+            }
+            [System.Windows.Controls.Canvas]::SetLeft($orn, $fx - $size / 2); [System.Windows.Controls.Canvas]::SetTop($orn, $fy - $size / 2)
+            [void]$Canvas.Children.Add($orn)
+            if (-not $isBall) { Start-Twinkle $orn 0.2 1 300 1100 }
+        }
+    }
+
+    # Piek: gouden ster die gloeit en zachtjes pulseert
+    $r = [math]::Max(6, $H * 0.11)
+    $star = New-Object System.Windows.Shapes.Path
+    $star.Data = Get-StarGeometry $Cx $top $r
+    $star.Fill = New-XmasBrush '#FFD54A'
+    $star.Stroke = New-XmasBrush '#C9961A'; $star.StrokeThickness = 0.8
+    $star.Effect = New-GlowEffect '#FFE58A' 16
+    $star.RenderTransformOrigin = '0.5,0.5'
+    $st = New-Object System.Windows.Media.ScaleTransform(1, 1)
+    $star.RenderTransform = $st
+    $pulse = New-Object System.Windows.Media.Animation.DoubleAnimation(1, 1.25, (New-XmasDuration 900))
+    $pulse.AutoReverse = $true; $pulse.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever
+    $pulse.EasingFunction = New-Object System.Windows.Media.Animation.SineEase
+    $st.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleXProperty, $pulse)
+    $st.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleYProperty, $pulse)
+    [void]$Canvas.Children.Add($star)
+    if ($ClickableStar) {
+        $star.Cursor = [System.Windows.Input.Cursors]::Hand
+        $star.ToolTip = 'Psst... klik eens op de piek'
+        $script:bigStar = @{ X = $Cx; Y = $top }
+        $star.Add_MouseLeftButtonUp({ Show-XmasSurprise })
+    }
+}
+
+# Cadeautje met lint en strik
+function Add-Gift {
+    param($Canvas, [double]$X, [double]$Y, [double]$W, [double]$H, [string]$Box, [string]$Ribbon)
+    $b = New-Object System.Windows.Shapes.Rectangle
+    $b.Width = $W; $b.Height = $H; $b.RadiusX = 1.5; $b.RadiusY = 1.5
+    $b.Fill = New-XmasBrush $Box; $b.Stroke = New-XmasBrush '#40000000'; $b.StrokeThickness = 0.6
+    [System.Windows.Controls.Canvas]::SetLeft($b, $X); [System.Windows.Controls.Canvas]::SetTop($b, $Y)
+    [void]$Canvas.Children.Add($b)
+    $rb = New-XmasBrush $Ribbon
+    $v = New-Object System.Windows.Shapes.Rectangle; $v.Width = 3; $v.Height = $H; $v.Fill = $rb
+    [System.Windows.Controls.Canvas]::SetLeft($v, $X + $W / 2 - 1.5); [System.Windows.Controls.Canvas]::SetTop($v, $Y)
+    [void]$Canvas.Children.Add($v)
+    $hz = New-Object System.Windows.Shapes.Rectangle; $hz.Width = $W; $hz.Height = 3; $hz.Fill = $rb
+    [System.Windows.Controls.Canvas]::SetLeft($hz, $X); [System.Windows.Controls.Canvas]::SetTop($hz, $Y + $H / 2 - 1.5)
+    [void]$Canvas.Children.Add($hz)
+    foreach ($dx in -4, 4) {
+        $loop = New-Object System.Windows.Shapes.Ellipse; $loop.Width = 6; $loop.Height = 4
+        $loop.Stroke = $rb; $loop.StrokeThickness = 1.5
+        [System.Windows.Controls.Canvas]::SetLeft($loop, $X + $W / 2 + $dx - 3); [System.Windows.Controls.Canvas]::SetTop($loop, $Y - 4)
+        [void]$Canvas.Children.Add($loop)
+    }
+}
+
+function Initialize-XmasHeader {
+    # Twinkelende sterretjes over de hele headerbreedte
+    $maxW = [System.Windows.SystemParameters]::PrimaryScreenWidth
+    for ($i = 0; $i -lt 40; $i++) {
+        $sp = New-Object System.Windows.Shapes.Path
+        $sp.Data = Get-SparkleGeometry ($script:xmasRnd.Next(3, 8))
+        $sp.Fill = New-XmasBrush $(if ($i % 3 -eq 0) { '#FFE58A' } else { '#FFFFFF' })
+        [System.Windows.Controls.Canvas]::SetLeft($sp, $script:xmasRnd.Next(300, [int]$maxW))
+        [System.Windows.Controls.Canvas]::SetTop($sp, $script:xmasRnd.Next(4, 100))
+        [void]$headerSparkles.Children.Add($sp)
+        Start-Twinkle $sp 0 0.9 700 2200
+    }
+
+    # Bomen, cadeautjes en sneeuwbult (TreeCanvas = 250 x 110, rechts in de header)
+    Add-XmasTree $treeCanvas 70  96 62
+    Add-XmasTree $treeCanvas 218 98 46
+    Add-XmasTree $treeCanvas 145 98 88 -ClickableStar
+    Add-Gift $treeCanvas 92  86 16 12 '#C8102E' '#FFD54A'
+    Add-Gift $treeCanvas 172 88 14 10 '#1E7B3C' '#FF3B3B'
+    Add-Gift $treeCanvas 186 90 10  8 '#4FB3FF' '#FFFFFF'
+    Add-Gift $treeCanvas 24  89 12  9 '#FFD54A' '#C8102E'
+    $ground = New-Object System.Windows.Shapes.Path
+    $ground.Data = [System.Windows.Media.Geometry]::Parse('M0,110 L0,100 Q30,93 60,98 T120,97 T180,96 T250,98 L250,110 Z')
+    $ground.Fill = New-XmasBrush '#FFFFFF'
+    [void]$treeCanvas.Children.Add($ground)
+
+    # Lichtsnoeren opnieuw tekenen bij resizen
+    # In een smal venster bomen en footergroet verbergen, zodat niets over de titel/datum valt
+    $headerGrid.Add_SizeChanged({
+        $w = $headerGrid.ActualWidth
+        $wide = $w -ge 820
+        $treeCanvas.Visibility = if ($wide) { 'Visible' } else { 'Collapsed' }
+        $versionPill.Margin = if ($wide) { '0,84,258,0' } else { '0,84,10,0' }
+        $runFooterXmas.Text = if ($w -ge 900) { "  |  $([char]::ConvertFromUtf32(0x1F384)) Fijne feestdagen en een gelukkig nieuwjaar!" } else { '' }
+        Add-LightString $headerLights 304 ($(if ($wide) { $w - 255 } else { $w - 10 })) 1 13 105
+    })
+    $consoleGrid.Add_SizeChanged({ Add-LightString $consoleLights 6 ($consoleGrid.ActualWidth - 6) 1 9 70 })
+}
+
+# Sneeuwval over het hele venster: elke vlok heeft z'n eigen val- en wiegeanimatie
+function Start-Snowfall {
+    param([int]$Count = 75)
+    $maxW = [System.Windows.SystemParameters]::PrimaryScreenWidth
+    $maxH = [System.Windows.SystemParameters]::PrimaryScreenHeight + 40
+    $white  = New-XmasBrush '#FFFFFF'
+    $edge   = New-XmasBrush '#9DBFD8'
+    $glyphB = New-XmasBrush '#B8D8EE'
+    $glyphs = [string][char]0x2744, [string][char]0x2745, [string][char]0x2746
+    for ($i = 0; $i -lt $Count; $i++) {
+        if ($i % 4 -eq 0) {
+            $f = New-Object System.Windows.Controls.TextBlock
+            $f.Text = $glyphs[$script:xmasRnd.Next(0, 3)]
+            $f.FontFamily = 'Segoe UI Symbol'
+            $f.FontSize = $script:xmasRnd.Next(11, 22)
+            $f.Foreground = $glyphB
+            $size = $f.FontSize
+        } else {
+            $f = New-Object System.Windows.Shapes.Ellipse
+            $size = 2.5 + 4.5 * $script:xmasRnd.NextDouble()
+            $f.Width = $size; $f.Height = $size
+            $f.Fill = $white; $f.Stroke = $edge; $f.StrokeThickness = 0.5
+        }
+        $f.Opacity = 0.55 + 0.4 * $script:xmasRnd.NextDouble()
+        [System.Windows.Controls.Canvas]::SetLeft($f, $script:xmasRnd.Next(0, [int]$maxW))
+        [System.Windows.Controls.Canvas]::SetTop($f, 0)
+        $tt = New-Object System.Windows.Media.TranslateTransform(0, -40)
+        $f.RenderTransform = $tt
+        [void]$snowCanvas.Children.Add($f)
+
+        # Grotere vlokken vallen iets sneller (diepte-effect)
+        $speed = 25 + 8 * [math]::Min($size, 7) + 15 * $script:xmasRnd.NextDouble()
+        $fall = New-Object System.Windows.Media.Animation.DoubleAnimation(-40, $maxH, (New-XmasDuration (1000 * $maxH / $speed)))
+        $fall.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever
+        $fall.BeginTime = [TimeSpan]::FromMilliseconds($script:xmasRnd.Next(0, 14000))
+        $tt.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, $fall)
+
+        $amp  = 8 + 18 * $script:xmasRnd.NextDouble()
+        $sway = New-Object System.Windows.Media.Animation.DoubleAnimation(-$amp, $amp, (New-XmasDuration $script:xmasRnd.Next(1800, 4200)))
+        $sway.AutoReverse = $true; $sway.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever
+        $sway.EasingFunction = New-Object System.Windows.Media.Animation.SineEase
+        $tt.BeginAnimation([System.Windows.Media.TranslateTransform]::XProperty, $sway)
+    }
+}
+
+# Af en toe schiet er een vallende ster door de header
+function Start-ShootingStars {
+    $script:shootTimer = New-Object System.Windows.Threading.DispatcherTimer
+    $script:shootTimer.Interval = [TimeSpan]::FromSeconds(18)
+    $script:shootTimer.Add_Tick({
+        $w = $headerGrid.ActualWidth
+        if ($w -lt 100) { return }
+        $c = New-Object System.Windows.Controls.Canvas
+        $tail = New-Object System.Windows.Shapes.Rectangle
+        $tail.Width = 70; $tail.Height = 2; $tail.RadiusX = 1; $tail.RadiusY = 1
+        $lg = New-Object System.Windows.Media.LinearGradientBrush
+        $lg.StartPoint = '0,0'; $lg.EndPoint = '1,0'
+        $lg.GradientStops.Add((New-Object System.Windows.Media.GradientStop ([System.Windows.Media.Colors]::Transparent), 0))
+        $lg.GradientStops.Add((New-Object System.Windows.Media.GradientStop ([System.Windows.Media.ColorConverter]::ConvertFromString('#FFE58A')), 1))
+        $tail.Fill = $lg
+        [System.Windows.Controls.Canvas]::SetTop($tail, -1)
+        [void]$c.Children.Add($tail)
+        $head = New-Object System.Windows.Shapes.Path
+        $head.Data = Get-SparkleGeometry 6
+        $head.Fill = New-XmasBrush '#FFFFFF'
+        $head.Effect = New-GlowEffect '#FFE58A' 10
+        [System.Windows.Controls.Canvas]::SetLeft($head, 70)
+        [void]$c.Children.Add($head)
+        $rt = New-Object System.Windows.Media.TransformGroup
+        $rt.Children.Add((New-Object System.Windows.Media.RotateTransform(14)))
+        $tr = New-Object System.Windows.Media.TranslateTransform(0, 0)
+        $rt.Children.Add($tr)
+        $c.RenderTransform = $rt
+        [System.Windows.Controls.Canvas]::SetLeft($c, 0)
+        [System.Windows.Controls.Canvas]::SetTop($c, $script:xmasRnd.Next(0, 30))
+        [void]$headerSparkles.Children.Add($c)
+        $dx = New-Object System.Windows.Media.Animation.DoubleAnimation(250, ($w + 80), (New-XmasDuration 1300))
+        $dy = New-Object System.Windows.Media.Animation.DoubleAnimation(0, -($w * 0.2), (New-XmasDuration 1300))
+        $hs = $headerSparkles
+        $dx.Add_Completed({ [void]$hs.Children.Remove($c) }.GetNewClosure())
+        $tr.BeginAnimation([System.Windows.Media.TranslateTransform]::XProperty, $dx)
+        $tr.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, $dy)
+    })
+    $script:shootTimer.Start()
+}
+
+# Klik op de piek van de grote boom: gouden vuurwerk-burst + extra sneeuw + Ho ho ho!
+function Show-XmasSurprise {
+    $o  = $script:bigStar
+    $tc = $treeCanvas
+    for ($i = 0; $i -lt 28; $i++) {
+        $p = New-Object System.Windows.Shapes.Path
+        $p.Data = Get-SparkleGeometry ($script:xmasRnd.Next(3, 7))
+        $hex = $script:bulbColors[$i % $script:bulbColors.Count]
+        $p.Fill = New-XmasBrush $hex
+        $p.Effect = New-GlowEffect $hex 8
+        $tt = New-Object System.Windows.Media.TranslateTransform(0, 0)
+        $p.RenderTransform = $tt
+        [System.Windows.Controls.Canvas]::SetLeft($p, $o.X); [System.Windows.Controls.Canvas]::SetTop($p, $o.Y)
+        [void]$tc.Children.Add($p)
+        $a = 2 * [math]::PI * $i / 28; $dist = 40 + 60 * $script:xmasRnd.NextDouble()
+        $d = New-XmasDuration (900 + $script:xmasRnd.Next(0, 500))
+        $ax = New-Object System.Windows.Media.Animation.DoubleAnimation(0, ($dist * [math]::Cos($a)), $d)
+        $ay = New-Object System.Windows.Media.Animation.DoubleAnimation(0, ($dist * [math]::Sin($a) + 25), $d)
+        $ax.EasingFunction = New-Object System.Windows.Media.Animation.CubicEase
+        $fade = New-Object System.Windows.Media.Animation.DoubleAnimation(1, 0, $d)
+        $fade.Add_Completed({ [void]$tc.Children.Remove($p) }.GetNewClosure())
+        $tt.BeginAnimation([System.Windows.Media.TranslateTransform]::XProperty, $ax)
+        $tt.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, $ay)
+        $p.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $fade)
+    }
+    if (-not $script:extraSnow) { $script:extraSnow = $true; Start-Snowfall 60 }
+    Write-Console "Ho ho ho! $([char]0x2605) De Kerstman heeft de piek gevonden: extra sneeuw besteld. Nog $($script:dagenTotKerst) nachtjes slapen!" 'start'
+}
+
+# Zonder grafische versnelling (bijv. Basic Display Adapter op een verse install) minder sneeuw
+$script:renderTier = [System.Windows.Media.RenderCapability]::Tier -shr 16
+Initialize-XmasHeader
+Start-Snowfall $(if ($script:renderTier -ge 2) { 75 } else { 35 })
+Start-ShootingStars
 
 # ── Vector-iconen (Material Design paden) ──────────────────────────
 $iconPaths = @{
@@ -490,7 +954,7 @@ function Show-NinjaTurtleEasterEgg {
     $art.Width = 76; $art.Height = 64
     $art.HorizontalAlignment = 'Left'
     $art.VerticalAlignment = 'Top'
-    $art.Margin = [System.Windows.Thickness]::new(552, 2, 0, 0)
+    $art.Margin = [System.Windows.Thickness]::new(552, 22, 0, 0)   # iets lager: ruimte voor de kerstmuts
     $art.RenderTransformOrigin = [System.Windows.Point]::new(0.5, 0.5)
     $scale = New-Object System.Windows.Media.ScaleTransform(0, 0)
     $art.RenderTransform = $scale
@@ -534,6 +998,14 @@ function Show-NinjaTurtleEasterEgg {
     New-EggShape 'System.Windows.Shapes.Rectangle' 8 26 2 28 $red -Radius 4 -Rotate -25 | Out-Null
     New-EggShape 'System.Windows.Shapes.Rectangle' 8 20 6 34 $red -Radius 4 -Rotate 12  | Out-Null
     New-EggShape 'System.Windows.Shapes.Ellipse'   52 48 20 2 $green | Out-Null
+
+    # Kersteditie: Raphael draagt een kerstmuts (punt hangt naar rechts, witte rand + pompon)
+    $hat = New-Object System.Windows.Shapes.Path
+    $hat.Data = [System.Windows.Media.Geometry]::Parse('M 30,6 Q 40,-20 70,-14 L 74,-10 Q 58,-8 62,6 Z')
+    $hat.Fill = $red; $hat.Stroke = $black; $hat.StrokeThickness = 2
+    [void]$art.Children.Add($hat)
+    New-EggShape 'System.Windows.Shapes.Rectangle' 38 9 27 1 $white -StrokeThickness 2 -Radius 4.5 | Out-Null
+    New-EggShape 'System.Windows.Shapes.Ellipse'   11 11 68 -18 $white -StrokeThickness 2 | Out-Null
     New-EggShape 'System.Windows.Shapes.Rectangle' 54 15 19 19 $red -Radius 6 | Out-Null
     New-EggShape 'System.Windows.Shapes.Ellipse'   15 15 10 20 $red | Out-Null
 
@@ -576,7 +1048,7 @@ function Show-NinjaTurtleEasterEgg {
     $exit.Add_Completed({ $headerGrid.Children.Remove($art) }.GetNewClosure())
     $art.BeginAnimation([System.Windows.Controls.Canvas]::OpacityProperty, $exit)
 
-    Write-Console "Easter egg gevonden: Raphael knipoogt en verdwijnt weer. $([char]::ConvertFromUtf32(0x1F422))" 'ok'
+    Write-Console "Easter egg gevonden: Raphael knipoogt met z'n kerstmuts op en verdwijnt weer. $([char]::ConvertFromUtf32(0x1F422))" 'ok'
 }
 
 $script:logoClickCount = 0
@@ -2004,7 +2476,8 @@ $btnExportPDF.Add_Click({
 
 # ── Opstart ─────────────────────────────────────────────────────────
 $window.Add_Loaded({
-    Write-Console 'Oven voorverwarmd: systeemcontrole uitgevoerd.' 'info'
+    Write-Console "$([char]0x2605) Ho ho ho! Kersteditie geladen. $($script:kerstTekst). $([char]0x2605)" 'start'
+    Write-Console 'Oven voorverwarmd met kerstkruiden: systeemcontrole uitgevoerd.' 'info'
     Update-InfoPanel
     Update-CompliesKey
     Write-Console "Windows activatie: $(if ($script:okActivation) { 'OK' } else { 'NIET geactiveerd' })" $(if ($script:okActivation) { 'ok' } else { 'error' })
